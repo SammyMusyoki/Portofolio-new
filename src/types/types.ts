@@ -1,6 +1,3 @@
-import React from "react";
-import { MotionProps } from 'framer-motion';
-
 interface Questions {
     id: number;
     name: string;
@@ -9,27 +6,12 @@ interface Questions {
     placeholder: string;
 };
 
-interface MessageContextValue {
-    message: string;
-    type: 'success' | 'error' | 'warning' | null;
-    showMessage: (msg: string, type: "success" | "error" | "warning") => void;
-    clearMessage: () => void;
+interface IPageParams {
+    slug: string[]
 }
 
-type BentoGridItemProps = {
-    className?: string;
-    slug: string;
-    date: string;
-    tags: string[] | undefined;
-    title?: string;
-    description?: string;
-    image?: string | React.ReactNode;
-} & MotionProps
-
 interface IPageProps {
-    params: {
-        slug: string[]
-    }
+    params: Promise<IPageParams>
 }
 
 interface GiscusConfig {
@@ -68,8 +50,7 @@ interface CoreConfig {
 }
 export type {
     Questions,
-    MessageContextValue,
-    BentoGridItemProps,
+    IPageParams,
     IPageProps,
     GiscusConfig,
     CoreConfig

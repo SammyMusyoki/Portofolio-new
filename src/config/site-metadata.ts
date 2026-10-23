@@ -1,12 +1,10 @@
-import { renderWord } from "@/components/PsalmsHeader"
 import { SiteConfig } from "./config"
 
-const word = "Psalms"
 
 export const siteMetadata: SiteConfig = {
-    title: `${renderWord(word)}Blog`,
+    title: "Psalms Blog",
     author: "Sammy Musyoki",
-    description: 'Discover my personal website, where I showcase my coding skills and expertise in software engineering. Explore a range fo innovative software tools, blog posts, and projects showcases that demonstrate my passion for problem-solving and creativity in this rapidly changing field of tech.',
+    description: 'Sammy Musyoki is a full-stack software engineer in Nairobi, Kenya, building web, mobile and API products from end to end.',
     language: "en-us",
     theme: 'system',
     siteUrl: process.env.NEXT_PUBLIC_APP_URL ?? "https://sammy-musyoki.vercel.app",

@@ -1,12 +1,14 @@
 import React from 'react'
 import Link from 'next/link'
+import { siteMetadata } from '@/config/site-metadata'
 
 const Footer = () => {
   return (
-    <footer className='relative bottom-0 text-center mt-12'>
-      <p className='text-center'>Made with 💓 by{" "}
-      <Link target='_blank' href='https://www.github.com/SammyMusyoki' className='text-primary hover:underline'>@SammyMusyoki</Link>
-      </p>
+    <footer className='mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-8 font-mono text-xs uppercase tracking-widest text-muted-foreground sm:px-6'>
+      <p>© {new Date().getFullYear()} Sammy Musyoki · Nairobi</p>
+      <Link target='_blank' href={siteMetadata.siteRepo} className='hover:text-foreground'>
+        Source on GitHub ↗
+      </Link>
     </footer>
   )
 }

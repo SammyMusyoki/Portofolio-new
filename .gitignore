@@ -37,6 +37,7 @@ yarn-error.log*
 next-env.d.ts
 
 
-# Velite
+
+# Velite output
 .velite
-public/sw.js.map
+public/static

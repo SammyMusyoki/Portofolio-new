@@ -3,10 +3,10 @@ import { AboutMe } from './sections/about-me'
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Me",
+  title: "About",
   description:
-    "Information about who is Sammy Musyoki, my knowledge, statistics about me and social links ",
-  keywords: ["about", "social", "links", "knowledge"],
+    "Sammy Musyoki is a full-stack software engineer in Nairobi, building web, mobile and API products at Mdadda and SpotRentt.",
+  keywords: ["Sammy Musyoki", "full-stack engineer", "Nairobi", "Next.js", "React Native", "FastAPI"],
 };
 
 const Page = () => {

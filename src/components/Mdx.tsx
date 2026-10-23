@@ -6,7 +6,7 @@ import * as runtime from "react/jsx-runtime"
 const components = {
     h1: ({ className, ...props}: React.HTMLAttributes<HTMLHeadingElement>) => (
         <h1
-        className={cn('mt-2 scroll-m-20 text-4xl font-bold tracking-tight',
+        className={cn('mt-12 scroll-m-24 font-display text-5xl font-black uppercase leading-none',
             className
         )}
         {...props}
@@ -14,7 +14,7 @@ const components = {
     ),
     h2: ({ className, ...props}: React.HTMLAttributes<HTMLHeadingElement>) => (
         <h2
-        className={cn('mt-10 scroll-m-20 border-b pb-1 text-3xl font-semibold tracking-tight first:mt-0',
+        className={cn('mt-14 scroll-m-24 font-display text-4xl font-extrabold uppercase leading-none first:mt-0 sm:text-5xl',
             className
         )}
         {...props}
@@ -22,7 +22,7 @@ const components = {
     ),
     h3: ({ className, ...props}: React.HTMLAttributes<HTMLHeadingElement>) => (
         <h3
-        className={cn('mt-8 scroll-m-20 text-2xl font-semibold tracking-tight',
+        className={cn('mt-10 scroll-m-24 text-2xl font-semibold tracking-tight',
             className
         )}
         {...props}
@@ -30,7 +30,7 @@ const components = {
     ),
     h4: ({ className, ...props}: React.HTMLAttributes<HTMLHeadingElement>) => (
         <h4
-        className={cn('mt-8 scroll-m-20 text-xl font-semibold tracking-tight',
+        className={cn('mt-8 scroll-m-24 text-xl font-semibold tracking-tight',
             className
         )}
         {...props}
@@ -38,7 +38,7 @@ const components = {
     ),
     h5: ({ className, ...props}: React.HTMLAttributes<HTMLHeadingElement>) => (
         <h5
-        className={cn('mt-8 scroll-m-20 text-lg font-semibold tracking-tight',
+        className={cn('mt-8 scroll-m-24 text-lg font-semibold tracking-tight',
             className
         )}
         {...props}
@@ -46,59 +46,59 @@ const components = {
     ),
     h6: ({ className, ...props}: React.HTMLAttributes<HTMLHeadingElement>) => (
         <h6
-        className={cn('mt-8 scroll-m-20 text-base font-semibold tracking-tight',
+        className={cn('mt-8 scroll-m-24 text-base font-semibold tracking-tight',
             className
         )}
         {...props}
         />
     ),
     a: ({className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-        <a 
-        className={cn('font-medium', className)}
+        <a
+        className={cn('font-medium text-primary underline decoration-2 underline-offset-4 hover:decoration-hot', className)}
         {...props}
         />
     ),
     p: ({className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
         <p
-        className={cn('leading-7 [&:not(:first-child)]:mt-6', className)}
+        className={cn('text-lg leading-8 not-first:mt-6', className)}
         {...props}
         />
     ),
     ul: ({className, ...props }: React.HTMLAttributes<HTMLUListElement>) => (
         <ul
-        className={cn('my-6 ml-6 list-disc', className)}
+        className={cn('my-6 ml-6 list-disc text-lg marker:text-slab', className)}
         {...props}
         />
     ),
     ol: ({className, ...props }: React.HTMLAttributes<HTMLOListElement>) => (
         <ol
-        className={cn('my-6 ml-6 list-decimal', className)}
+        className={cn('my-6 ml-6 list-decimal text-lg marker:font-mono marker:text-sm marker:text-muted-foreground', className)}
         {...props}
         />
     ),
     li: ({className, ...props }: React.HTMLAttributes<HTMLLIElement>) => (
         <li
-        className={cn('mt-2', className)}
+        className={cn('mt-3 leading-8', className)}
         {...props}
         />
     ),
     blockquote: ({ className, ...props}: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => (
-        <blockquote 
-        className={cn('mt-6 border-l-2 pl-6 italic [&>*]:text-muted-foreground', className)}
+        <blockquote
+        className={cn('mt-8 border-l-4 border-slab pl-6 text-xl italic *:text-muted-foreground', className)}
         {...props}
         />
     ),
     img: ({ className, alt, ...props}: React.ImgHTMLAttributes<HTMLImageElement>) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img 
-        className={cn('rounded-md border', className)}
+        <img
+        className={cn('my-8 rounded-xl border', className)}
         alt={alt}
         {...props}
         />
     ),
-    hr: ({...props}) => <hr className="my-4 md:my-8" {...props} />,
+    hr: ({...props}) => <hr className="my-10 border-t-2" {...props} />,
     table: ({ className, ...props}: React.HTMLAttributes<HTMLTableElement>) => (
-        <div className="my-6 w-full overflow-y-auto">
+        <div className="my-8 w-full overflow-y-auto">
             <table
             className={cn('w-full', className)}
             {...props}
@@ -106,33 +106,33 @@ const components = {
         </div>
     ),
     tr: ({ className, ...props}: React.HTMLAttributes<HTMLTableRowElement>) => (
-        <tr 
+        <tr
         className={cn('m-0 border-t p-0 even:bg-muted', className)}
         {...props}
         />
     ),
     th: ({ className, ...props}: React.ThHTMLAttributes<HTMLTableCellElement>) => (
         <th
-        className={cn('border px-4 py-2 text-left font-bold [&[align=center]]:text-center [&[align=right]]:text-right', className)}
+        className={cn('border px-4 py-2 text-left font-bold [[align=center]]:text-center [[align=right]]:text-right', className)}
         {...props}
         />
     ),
     td: ({ className, ...props}: React.TdHTMLAttributes<HTMLTableCellElement>) => (
-        <th
-        className={cn('border px-4 py-2 text-left [&[align=center]]:text-center [&[align=right]]:text-right', className)}
+        <td
+        className={cn('border px-4 py-2 text-left [[align=center]]:text-center [[align=right]]:text-right', className)}
         {...props}
         />
     ),
     pre: ({ className, ...props}: React.HTMLAttributes<HTMLPreElement>) => (
-        <pre 
-        className={cn('mb-4 mt-6 overflow-x-auto rounded-lg border bg-zinc-900 py-4', className)}
+        <pre
+        className={cn('mb-6 mt-8 overflow-x-auto rounded-xl border-2 border-ink bg-ink py-4 text-sm dark:border-border', className)}
         {...props}
         />
     ),
     code: ({ className, ...props }: React.HTMLAttributes<HTMLElement>) => (
         <code
         className={cn(
-            'relative rounded border px-[0.3rem] py-[0.2rem] font-mono text-xs', 
+            'relative rounded bg-accent px-[0.35rem] py-[0.15rem] font-mono text-[0.85em] [pre_&]:bg-transparent [pre_&]:p-0 [pre_&]:text-[1em]',
             className
         )}
         {...props}
@@ -145,16 +145,18 @@ interface MdxProps {
     code : string;
 }
 
-const useMDXComponent = (code: string) => {
+const getMDXComponent = (code: string) => {
     const fn = new Function(code);
     return fn({...runtime}).default;
 }
 
+// Server component: it renders once per request, so building the MDX component here can't reset any state.
 export function Mdx({code}: MdxProps) {
-    const Component = useMDXComponent(code)
+    const Component = getMDXComponent(code)
 
     return (
-        <div className='mdx dark:bg-slate-950'>
+        <div className='mdx'>
+            {/* eslint-disable-next-line react-hooks/static-components */}
             <Component components={components} />
         </div>
     )

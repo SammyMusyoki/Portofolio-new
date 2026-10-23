@@ -1,91 +1,94 @@
 "use client"
-import { Moon, Search, Sun, X } from "lucide-react"
-import { useTheme } from "next-themes"
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import Logo from "./Logo";
-import Link from "next/link";
-import BreadCrumbComponent from "./BreadCrumb.component";
-import { useState } from "react";
-import SearchModal from "./Modals/SearchModal";
+
+import { useState } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { Menu, X } from "lucide-react"
+import Logo from "./Logo"
+import ThemeToggle from "./ThemeToggle"
+import { cn } from "@/lib/utils"
+
+const links = [
+  { href: "/#work", label: "Work" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#stack", label: "Stack" },
+  { href: "/blog", label: "Writing" },
+  { href: "/about", label: "About" },
+]
 
 const Navbar = () => {
-  const { setTheme } = useTheme()
-  const [openModal, isOpenModal] = useState<boolean>(false);
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
 
+  const isActive = (href: string) => !href.startsWith("/#") && pathname.startsWith(href)
 
   return (
-    <>
-      <header className="flex justify-between relative bg-opacity-10 items-center border-border border  p-4 rounded-xl shadow">
-        {/* Logo */}
-        <div className="flex">
-          <Logo />
-        </div>
-        <div>
-          {/* NavLinks */}
-          <div className="flex items-center gap-2">
-            <div className="px-2 py-1 ">
-              <Link href="/" className="text-xs">
-                Home
-              </Link>
-            </div>
-            <div className="px-2 py-1 ">
-              <Link href="/blog" className="text-xs">
-                Blog
-              </Link>
-            </div>
-            <div className="px-2 py-1 ">
-              <Link href="/about" className="text-xs">
-                About
-              </Link>
-            </div>
-          </div>
-        </div>
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link
+          href="/"
+          onClick={() => setOpen(false)}
+          className="flex items-center gap-2.5 whitespace-nowrap font-display text-xl font-extrabold uppercase tracking-wide"
+        >
+          <Logo className="mx-0 w-9" />
+          Sammy Musyoki
+        </Link>
 
-        <div className="flex gap-2 items-center">
-          {/* Search Button */}
-          <Button
-            onClick={() => isOpenModal(true)}
-            variant="outline"
-            size="icon"
+        <ul className="hidden items-center gap-1 lg:flex">
+          {links.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={cn(
+                  "rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                  isActive(link.href) && "bg-accent text-foreground"
+                )}
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Link
+            href="/#contact"
+            className="hidden h-10 items-center whitespace-nowrap rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-transform hover:-translate-y-0.5 sm:inline-flex"
           >
-            <Search size="14" />
-          </Button>
-          {openModal && (
-            <div className='absolute top-20 left-0 z-50 border bg-background p-2 bg-opacity-50 rounded-md w-full'>
-                <SearchModal isOpenModal={isOpenModal}/>
-            </div>
-          )}
-
-          {/* Theme Changer Button */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon">
-                <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setTheme("light")}>
-                Light
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme("dark")}>
-                Dark
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme("system")}>
-                System
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            Let&apos;s talk
+          </Link>
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            className="grid size-10 place-items-center rounded-full border border-border lg:hidden"
+          >
+            {open ? <X className="size-4" /> : <Menu className="size-4" />}
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          </button>
         </div>
-      </header>
+      </nav>
 
-      {/* Todo: Search Dropdown Modal */}
-
-      {/* Breadcrumb ... Home / blog / open-graph-images  */}
-      <BreadCrumbComponent />
-    </>
-  );
+      {open && (
+        <ul id="mobile-nav" className="border-t border-border px-4 pb-4 pt-2 lg:hidden">
+          {[...links, { href: "/#contact", label: "Let's talk" }].map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="block border-b border-border py-3 font-display text-3xl font-extrabold uppercase"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+  )
 }
 
 export default Navbar

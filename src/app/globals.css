@@ -1,86 +1,182 @@
-@tailwind base;
-  @tailwind components;
-  @tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../styles/mdx.css";
 
+@custom-variant dark (&:is(.dark *));
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
+/*
+  Palette, taken from Nairobi matatu paint jobs:
+  ink #0E0B1F · slab violet #5B2EFF · route-board yellow #FFD60A
+  hot pink #FF3D7F (hover only) · go green #16C47F (status dot only)
+*/
+:root {
+  --ink: #0e0b1f;
+  --slab: #5b2eff;
+  --signal: #ffd60a;
+  --hot: #ff3d7f;
+  --go: #16c47f;
 
-    --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+  --background: #f4f3fb;
+  --foreground: #0e0b1f;
+  --card: #ffffff;
+  --card-foreground: #0e0b1f;
+  --popover: #ffffff;
+  --popover-foreground: #0e0b1f;
+  --primary: #5b2eff;
+  --primary-foreground: #ffffff;
+  --secondary: #e8e5f7;
+  --secondary-foreground: #0e0b1f;
+  --muted: #e8e5f7;
+  --muted-foreground: #57536e;
+  --accent: #e8e5f7;
+  --accent-foreground: #0e0b1f;
+  --destructive: #d61f3b;
+  --destructive-foreground: #ffffff;
+  --border: #d9d5ec;
+  --input: #d9d5ec;
+  --ring: #5b2eff;
+  --radius: 0.75rem;
+}
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
+.dark {
+  --slab: #4f24f0;
 
-    --primary: 262.1 83.3% 57.8%;
-    --primary-foreground: 210 20% 98%;
+  --background: #0e0b1f;
+  --foreground: #f1effa;
+  --card: #161230;
+  --card-foreground: #f1effa;
+  --popover: #161230;
+  --popover-foreground: #f1effa;
+  --primary: #9a82ff;
+  --primary-foreground: #0e0b1f;
+  --secondary: #221c44;
+  --secondary-foreground: #f1effa;
+  --muted: #221c44;
+  --muted-foreground: #a8a2c8;
+  --accent: #221c44;
+  --accent-foreground: #f1effa;
+  --destructive: #ff5468;
+  --destructive-foreground: #0e0b1f;
+  --border: #2d2754;
+  --input: #2d2754;
+  --ring: #9a82ff;
+}
 
-    --secondary: 220 14.3% 95.9%;
-    --secondary-foreground: 220.9 39.3% 11%;
+@theme inline {
+  --color-ink: var(--ink);
+  --color-slab: var(--slab);
+  --color-signal: var(--signal);
+  --color-hot: var(--hot);
+  --color-go: var(--go);
 
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
-    --accent: 220 14.3% 95.9%;
-    --accent-foreground: 220.9 39.3% 11%;
+  --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian-mono), ui-monospace, monospace;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
-    
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 262.1 83.3% 57.8%;
-    --radius: 0.5rem;
-  }
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
 
-  .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
+  --animate-marquee: marquee 40s linear infinite;
 
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 210 20% 98%;
-
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 210 20% 98%;
-
-    --primary: 263.4 70% 50.4%;
-    --primary-foreground: 210 20% 98%;
-
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
-
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
-
-    --accent: 215 27.9% 16.9%;
-    --accent-foreground: 210 20% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
-
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 263.4 70% 50.4%;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
   }
 }
 
-
-  @layer base {
-    * {
-      @apply border-border;
-    }
-    body {
-      @apply bg-background text-foreground;
-    }
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border);
   }
 
-  .giscus-frame {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  ::selection {
+    background: var(--signal);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+/* LED destination-board lettering: a dot grid masks the glyphs into lamps. */
+.led {
+  -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 58%, transparent 62%);
+  -webkit-mask-size: 3px 3px;
+  mask-size: 3px 3px;
+  text-shadow: 0 0 6px color-mix(in srgb, var(--signal) 70%, transparent);
+}
+
+/* The portrait photo is cropped at both shoulders: fade those edges, and on phones the bottom too. */
+.hero-portrait {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+    linear-gradient(to bottom, #000 55%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+    linear-gradient(to bottom, #000 55%, transparent);
+  mask-composite: intersect;
+}
+
+@media (width >= 40rem) {
+  .hero-portrait {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+.giscus-frame {
   width: 100%;
   margin: auto;
   display: flex;
-}
-
-.giscus {
 }

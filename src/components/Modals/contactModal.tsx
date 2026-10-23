@@ -2,17 +2,16 @@
 
 import React, { useContext, useState } from 'react';
 import { Button } from '../ui/button';
-import { CircleCheckBig, Link, Loader, SendHorizontal, X } from 'lucide-react';
+import { CircleCheckBig, Link, Loader, SendHorizontal } from 'lucide-react';
 import { Questions } from '@/types/types';
 import { useForm } from "react-hook-form";
-import Block from '../Block';
 import { toast } from '../ui/use-toast';
-import { sendEmail } from '@/api/email/route';
+import { sendEmail } from '@/lib/api/send-email';
 
 interface modalProps {
-    isOpenModal: React.Dispatch<React.SetStateAction<boolean>>
+    onClose: () => void
 }
-const ContactModal = ({ isOpenModal }: modalProps) => {
+const ContactModal = ({ onClose }: modalProps) => {
     const initialQuestions: Questions[] = [
         {id: 1, questionText: "Please provide me with your email?", answer: '', placeholder: 'Enter email: ', name: 'email'},
         {id: 2, questionText: "Awesome!  And what's your name?", answer: '', placeholder: 'Enter name: ', name: 'name'},
@@ -71,7 +70,7 @@ const ContactModal = ({ isOpenModal }: modalProps) => {
     const onSubmit = async () => {
       setIsLoading(true);
       try {
-        await sendEmail(questions, () => isOpenModal(false))
+        await sendEmail(questions, onClose)
       } finally {
         setIsLoading(false)
       }
@@ -79,8 +78,8 @@ const ContactModal = ({ isOpenModal }: modalProps) => {
 
 
   return (
-      <Block className="gap-2 bg-accent mx-2 md:mx-0" style={{ fontFamily: "monospace" }}>
-        <div className="flex items-center justify-between bg-background p-2 rounded-t-lg">
+      <div className="bg-card font-mono text-card-foreground">
+        <div className="flex items-center gap-4 border-b border-border bg-accent px-4 py-3 pr-12">
           <div className="flex gap-1">
             <p className="w-3 h-3 rounded-full bg-red-500"></p>
             <p className="w-3 h-3 rounded-full bg-yellow-500"></p>
@@ -91,12 +90,9 @@ const ContactModal = ({ isOpenModal }: modalProps) => {
               contact@SammyMusyoki
             </p>
           </div>
-          <Button onClick={() => isOpenModal(false)} variant="ghost">
-            <X size={16} />
-          </Button>
         </div>
-          <div className='bg-transparent border border-background rounded-b-lg px-2'>
-            <div className="flex items-center gap-1 py-2 border-b-2 border-dashed border-foreground">
+          <div className='px-4 pb-4'>
+            <div className="flex items-center gap-1 py-2 border-b-2 border-dashed border-border">
               <p className="text-sm">Hey there! I&apos;m excited to link </p>
               <Link size={16} />
             </div>
@@ -111,10 +107,9 @@ const ContactModal = ({ isOpenModal }: modalProps) => {
                       {...register(question.name, {required: true})}
                       onChange={handleInputChange}
                       onKeyDown={handleKeyPress}
-                      className=" bg-transparent border-none outline-none caret-foreground placeholder-gray-500 text-sm px-2 py-1 w-full"
+                      className=" bg-transparent border-none outline-hidden caret-foreground placeholder-gray-500 text-sm px-2 py-1 w-full"
                       placeholder={question.placeholder}
                       autoFocus
-                      style={{ fontFamily: "monospace" }}
                     />
                     {errors[question.name] && (
                       <p className="text-red-500 mt-1 text-xs">This field is required!</p>
@@ -165,7 +160,7 @@ const ContactModal = ({ isOpenModal }: modalProps) => {
               )}
             </form>
           </div>
-      </Block>
+      </div>
   );
 };
 

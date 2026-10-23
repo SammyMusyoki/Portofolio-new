@@ -2,6 +2,7 @@ import { defineCollection, defineConfig, s } from "velite"
 import rehypeSlug from "rehype-slug";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import remarkGfm from "remark-gfm";
 
 const computedFields = <T extends { slug: string}>(data: T) => ({
     ...data,
@@ -51,11 +52,11 @@ export default defineConfig({
                     behavior: 'wrap',
                     properties: {
                         className: ["subheading-anchor"],
-                        ariaLable: "Link to section"
+                        ariaLabel: "Link to section"
                     },
                 },
             ],
         ],
-        remarkPlugins: []
+        remarkPlugins: [remarkGfm]
     },
 });
