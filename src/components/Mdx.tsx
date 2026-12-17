@@ -2,6 +2,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import * as runtime from "react/jsx-runtime"
+import CodeBlock from "@/components/blog/CodeBlock";
 
 const components = {
     h1: ({ className, ...props}: React.HTMLAttributes<HTMLHeadingElement>) => (
@@ -123,12 +124,7 @@ const components = {
         {...props}
         />
     ),
-    pre: ({ className, ...props}: React.HTMLAttributes<HTMLPreElement>) => (
-        <pre
-        className={cn('mb-6 mt-8 overflow-x-auto rounded-xl border-2 border-ink bg-ink py-4 text-sm dark:border-border', className)}
-        {...props}
-        />
-    ),
+    pre: (props: React.HTMLAttributes<HTMLPreElement>) => <CodeBlock {...props} />,
     code: ({ className, ...props }: React.HTMLAttributes<HTMLElement>) => (
         <code
         className={cn(

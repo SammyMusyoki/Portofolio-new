@@ -1,0 +1,110 @@
+---
+title: Claude Code on Windows and a Mac at Once
+description: How I set up one Claude desktop app on a Windows PC to drive two Claude Code sessions in parallel, one on the PC and one on a Mac mini over SSH, with key-based login and the errors I hit on the way.
+date: 2026-12-17
+published: true
+tags: ["Claude Code", "SSH", "Windows", "macOS"]
+---
+
+One Claude desktop app on a Windows PC can drive two Claude Code sessions at the same time: one works on a project on the PC, the other works on a Mac on the same network over SSH. I use it to build an API on Windows while models are developed on a Mac mini. Setup takes about 10 minutes, and you type the Mac password only once.
+
+In the commands below, replace `<mac-user>` with the Mac's account name and `<mac-ip>` with its local address. Step 1 shows you both.
+
+## Before you start
+
+- A Windows 10 or 11 PC with the Claude desktop app (Code tab). OpenSSH ships with Windows, so there's nothing to install.
+- A Mac on the same Wi-Fi or office network, with an administrator account and its password.
+- Git on the Mac. Run `git --version` in Terminal; if it isn't there, macOS offers to install it.
+- Your project in a GitHub repository, so both machines pull and push the same code.
+
+## Step 1: Turn on Remote Login on the Mac
+
+1. On the Mac, open **System Settings → General → Sharing**.
+2. Turn on **Remote Login**.
+3. Under "Allow access for", keep it to **Only these users** (Administrators, or just your own account).
+4. Leave "Allow full disk access for remote users" **off** unless you know you need it.
+5. Note the line it shows: `ssh <mac-user>@<mac-ip>`. That gives you both values for the rest of this guide.
+
+On the Windows PC, check the Mac answers. `True` means you can go on:
+
+```powershell
+Test-NetConnection <mac-ip> -Port 22 -InformationLevel Quiet
+```
+
+## Step 2: Create an SSH key on Windows
+
+The key lets Windows log in to the Mac without a password. Run this in **PowerShell** on the PC and press Enter at each prompt to accept the defaults:
+
+```powershell
+ssh-keygen -t ed25519
+```
+
+This makes two files in `C:\Users\<you>\.ssh\`. `id_ed25519` is private and never leaves the PC. `id_ed25519.pub` is public and goes to the Mac in the next step. If both files already exist, skip this step so you don't overwrite a key you use elsewhere.
+
+## Step 3: Trust the Mac and copy the key
+
+Run both commands in **PowerShell on the Windows PC**, not on the Mac.
+
+First, connect once so Windows learns the Mac's identity:
+
+```powershell
+ssh <mac-user>@<mac-ip>
+```
+
+It shows a fingerprint (`SHA256:...`) and asks whether to continue. To check it's really your Mac, run this in Terminal on the Mac and compare:
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+If they match, type `yes`, enter the Mac password, then type `exit`.
+
+Then send your public key to the Mac. Enter the Mac password one last time:
+
+```powershell
+type "$env:USERPROFILE\.ssh\id_ed25519.pub" | ssh <mac-user>@<mac-ip> "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+## Step 4: Test the connection
+
+This should print `ok`, the macOS version and the Git version, **without asking for a password**:
+
+```powershell
+ssh <mac-user>@<mac-ip> "echo ok; sw_vers -productVersion; git --version"
+```
+
+If it still asks for a password, the key didn't land. Repeat the second command in Step 3.
+
+## Step 5: Run one session on each machine
+
+1. On the Mac, clone the project it will work on. You can do this over SSH from the PC:
+
+    ```powershell
+    ssh <mac-user>@<mac-ip> "mkdir -p ~/projects && git clone https://github.com/<org>/<repo>.git ~/projects/<repo>"
+    ```
+
+2. In the Claude desktop app on the PC, open the Code tab and start a new session.
+3. Where the new session asks where to run, add an SSH connection with host `<mac-user>@<mac-ip>` and a short name such as `mac-mini`. The exact labels can change between app versions.
+4. Pick the folder on the Mac (`~/projects/<repo>`) and start the session. Everything that session runs happens on the Mac.
+5. Start a second, ordinary session in your Windows project folder.
+
+Both sessions show in the sidebar. You can open them side by side and give each its own task. Each machine pushes to its own repository, or its own branch of a shared one, so the two never edit the same files.
+
+## Troubleshooting
+
+| What you see | Cause | Fix |
+| --- | --- | --- |
+| `Host key verification failed` right after the fingerprint question | The key was piped into `ssh`, so it couldn't read your `yes` | Run the plain `ssh <mac-user>@<mac-ip>` from Step 3 first, or add `-o StrictHostKeyChecking=accept-new` to the copy command |
+| `The filename, directory name, or volume label syntax is incorrect` | The command ran in Command Prompt, which doesn't understand `$env:` | Type `powershell` first, or write the full path to the `.pub` file |
+| The command runs on the Mac and fails | Step 3 was run in the Mac's Terminal | Run it on the Windows PC, which is the one sending its key |
+| `Connection timed out`, or `False` from the port test | The PC and Mac aren't on the same network, or Remote Login is off | Join the same Wi-Fi and recheck Step 1 |
+| Worked yesterday, fails today | The router gave the Mac a new address | Reserve the Mac's address in the router, or use its `.local` name from the Sharing screen |
+| Still asked for a password | The key isn't in `~/.ssh/authorized_keys` on the Mac | Repeat the copy command in Step 3 |
+
+## Safety tips
+
+- Never share the private key file `id_ed25519` or paste it anywhere. Only the `.pub` file goes to the Mac.
+- Keep Remote Login limited to your own account, and turn it off when you stop using it.
+- Only accept a fingerprint you've checked on the Mac itself.
+- Keep `.env` files and passwords out of Git. Copy them between machines by hand over a secure channel.
+- Leave Claude's permission prompts on, and check what a session on the Mac runs before you approve it.
