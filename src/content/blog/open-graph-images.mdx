@@ -1,22 +1,146 @@
 ---
-title: Generating Dynamic Open Graph Images in NextJs
-description: The open graph images serve as the preview thumbnail, giving Users a glimpse of the content before they decide to click on the link.
+title: Generating Dynamic Open Graph Images in Next.js
+description: The Open Graph image is the preview thumbnail of a shared link, giving users a glimpse of the content before they decide to click. Here's how to generate one for every blog post with Next.js.
 date: 2024-05-26
 published: true
 tags: ["NextJs", "mdx", "velite"]
 ---
 
-Open Graph Images are meta tags that define the visual representation of a webpage when shared on social media platforms like Facebook, Twitter, LinkedIn and others.
-This image serves as the preview thumbnails, giving users a glimpse of the content before they decide to click on the link. With a proper Open Graph Image, you can tell users more info about your page's content and in a visually appealing way. This not only helps the user who sees your link know more about your page, but also helps decide how relevant and useful your page would be.
+An Open Graph image is the picture that shows up when a link to your page is shared on platforms like Facebook, X (Twitter), LinkedIn, Slack and WhatsApp. It's set with the `og:image` meta tag in the page's `<head>`.
+This image serves as the preview thumbnail, giving users a glimpse of the content before they decide to click on the link. With a proper Open Graph image, you can tell users more about your page's content in a visually appealing way. This not only helps the person who sees your link understand your page, but also helps them decide how relevant and useful it is.
 
 ## Why do you need Open Graph Images?
 
-Here are a few reasons why having an Open Graph Image is Important:
+Here are a few reasons why having an Open Graph image is important:
 
 1. **Visual impression:** When a link is shared on social media, the Open Graph image is displayed alongside the text description. An engaging and relevant image can capture attention, increase click-through rates, and encourage users to interact with the content.
 
-2. **Control over preview:** Without an Open Graph image, social media platforms may choose a random image from your webpage  as the preview, which may not accurately represent the content. By specifying an Open Graph image, you have control over which image is used and can ensure it reflects the essence of your content.
+2. **Control over preview:** Without an Open Graph image, social media platforms may choose a random image from your webpage as the preview, which may not accurately represent the content. By specifying an Open Graph image, you have control over which image is used and can ensure it reflects the essence of your content.
 
 3. **Branding and recognition:** The Open Graph image can include visual elements related to your brand, such as a logo or specific colors. By consistently using a branded image across all shared content, you can reinforce your brand identity and make your content easily recognizable.
 
 4. **Shareability and virality:** An attention-grabbing Open Graph image is more likely to be shared by users, increasing the potential for your content to go viral. Visual content is often more shareable, and a well-designed image can make your link stand out amidst the flood of other content on social media.
+
+## How dynamic Open Graph images work
+
+Designing an image by hand for every post doesn't scale. Instead, Next.js can draw the image on request from JSX, using `ImageResponse` from `next/og`. You write a small React layout, pass it the post's title, and Next.js turns it into a 1200×630 PNG, the size most platforms expect.
+
+On this blog, that happens in two places:
+
+1. A route handler at `/api/og` that draws the image for any title it's given.
+2. Each post's metadata, which points `og:image` at that route with the post's own title.
+
+## The image route
+
+Here's the route handler, at `src/app/api/og/route.tsx`:
+
+```tsx
+import { NextRequest } from "next/server";
+import { ImageResponse } from "next/og";
+import { siteMetadata } from "@/config/site-metadata";
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = req.nextUrl;
+    const title = searchParams.get("title");
+
+    if (!title) {
+      return new Response("No title Provided", { status: 400 });
+    }
+
+    const heading = title.length > 140 ? `${title.substring(0, 140)}...` : title;
+
+    return new ImageResponse(
+      (
+        <div tw="flex relative flex-col p-12 w-full h-full items-start text-black bg-white">
+          <div tw="flex items-center">
+            <p tw="font-bold text-2xl">{siteMetadata.title}</p>
+          </div>
+          <div tw="flex flex-col flex-1 py-10">
+            <div tw="flex text-xl uppercase font-bold tracking-tight">BLOG POST</div>
+            <div tw="flex font-bold text-[50px]">{heading}</div>
+          </div>
+          <div tw="flex items-center w-full justify-between">
+            <div tw="flex text-xl">{siteMetadata.siteUrl}</div>
+            <div tw="flex items-center text-xl">
+              <div tw="flex ml-2">{siteMetadata.github}</div>
+            </div>
+          </div>
+        </div>
+      ),
+      { width: 1200, height: 630 }
+    );
+  } catch {
+    return new Response("Failed to generate image", { status: 500 });
+  }
+}
+```
+
+A few things worth knowing:
+
+- **The title comes from the URL.** `/api/og?title=Hello` draws an image that says "Hello". With no title, the route returns a `400` instead of a blank image.
+- **Long titles are cut at 140 characters** so they never spill out of the frame.
+- **Styling uses the `tw` prop**, which takes Tailwind classes. `ImageResponse` supports only a subset of CSS, built around flexbox, so every `div` with more than one child needs `flex`.
+- **Site details come from one config file**, so the site name, URL and GitHub handle stay consistent with the rest of the site.
+
+## Connecting it to each post
+
+Each blog post page builds its metadata in `generateMetadata`. It finds the post, puts its title in the query string, and uses the route's URL as both the Open Graph and the X (Twitter) image:
+
+```tsx
+export async function generateMetadata({ params }: IPageProps): Promise<Metadata> {
+  const blog = await getPostFromParams(params);
+
+  if (!blog) {
+    return {};
+  }
+
+  const ogSearchParams = new URLSearchParams();
+  ogSearchParams.set("title", blog.title);
+
+  return {
+    title: blog.title,
+    description: blog.description,
+    openGraph: {
+      title: blog.title,
+      description: blog.description,
+      type: "article",
+      url: blog.slug,
+      images: [
+        {
+          url: `/api/og?${ogSearchParams.toString()}`,
+          width: 1200,
+          height: 630,
+          alt: blog.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: blog.title,
+      description: blog.description,
+      images: [`/api/og?${ogSearchParams.toString()}`],
+    },
+  };
+}
+```
+
+`URLSearchParams` takes care of encoding, so titles with spaces, `&` or `?` still reach the route intact. The `summary_large_image` card tells X to show the full-width image rather than a small square.
+
+For the image URL to resolve on other sites, Next.js needs to know your domain. Set `metadataBase` in the root layout's metadata, for example `metadataBase: new URL("https://your-domain.com")`.
+
+## Testing it
+
+1. **Open the route directly.** Run `npm run dev` and visit `http://localhost:3000/api/og?title=Hello%20World`. You should see the image in your browser.
+2. **Check the page's tags.** Open a post, view the page source, and look for `og:image` and `twitter:image` pointing at `/api/og?title=...`.
+3. **Check a real share preview.** After deploying, paste a post's URL into a preview tool such as LinkedIn's Post Inspector or opengraph.xyz. Platforms cache previews, so these tools are also how you refresh an old one.
+
+## Taking it further
+
+- **Use your brand.** Swap the black-on-white layout for your site's colors and display font. `ImageResponse` can load a font file through its `fonts` option.
+- **Show more context.** Pass the date, tags or reading time as extra query parameters and draw them on the image.
+- **Use the file convention instead.** Next.js also supports an `opengraph-image.tsx` file next to a page. It generates and links the image automatically, with no API route or manual metadata.
+
+## Wrapping up
+
+With one route and a few lines of metadata, every post gets its own preview image the moment it's published, with nothing to design by hand. Share a link to this post and you'll see it in action.
